@@ -21,6 +21,7 @@ import {CHARACTERS,ASSET,distanceLabel} from '@/lib/catalog.mjs';
 import './driving.css';
 import './route-simulator.css';
 import './game-skin.css';
+import './ride-mobile.css';
 import {tipOfTheMoment} from '@/lib/edu-values.mjs';
 export default function RouteSimulator({route,destination,party,initialDriver,status,onProgress,onPause,onResume,onExit,onService,onProfile,itinerary,onNext,visitJourney,onPark,onRecord,onSummary}){
  const audio=useRef(null),audioPending=useRef(false),lastCue=useRef({arrived:false,breakdown:false});
