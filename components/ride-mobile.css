@@ -1,0 +1,61 @@
+/* Phone layout for the ride screens (route + city arena), loaded last so it
+   wins over the older per-feature rules. Behaves like a native game screen:
+   nothing scrolls, nothing triggers pull-to-refresh, HUD keeps clear zones. */
+
+html:has(.route-screen),body:has(.route-screen){overflow:hidden;overscroll-behavior:none;height:100%}
+.route-screen{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.route-screen:not(.menu-open){touch-action:none}
+.route-screen .route-menu{touch-action:pan-y;overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
+.route-screen:has(.route-warning) .ride-tip,.route-screen:has(.facility-hint) .ride-tip,.route-screen:has(.route-overlay) .ride-tip{display:none}
+
+@keyframes ride-tip-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- Phone, portrait ---------- */
+@media (max-width:600px) and (orientation:portrait){
+  .route-screen{--safe-t:max(8px,env(safe-area-inset-top));--safe-b:max(10px,env(safe-area-inset-bottom));--controls:82px}
+  .route-screen .route-hud{top:var(--safe-t);left:8px;right:8px;gap:8px;align-items:stretch}
+  .route-screen .route-hud>div:first-child{max-width:none;flex:1;min-width:0;padding:8px 12px;border-radius:14px;border:1.5px solid rgba(233,196,106,.55);background:rgba(23,58,42,.88);backdrop-filter:blur(6px);box-shadow:0 3px 0 rgba(10,30,20,.55)}
+  .route-screen .route-hud h1{font-size:15px!important;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .route-screen .route-hud p{font-size:11.5px;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .route-screen .route-hud p.route-vitals{display:block;font-size:10.5px;opacity:.85}
+  .route-screen .route-toolbar{gap:6px;align-items:flex-start}
+  .route-screen .route-toolbar button{min-height:44px;min-width:50px;padding:0 10px;font-size:12px;font-weight:700;border-radius:12px;border:1.5px solid rgba(233,196,106,.55);background:rgba(23,58,42,.88);box-shadow:0 3px 0 rgba(10,30,20,.55)}
+
+  .route-screen .ride-guidance{top:calc(var(--safe-t) + 74px);left:8px;right:8px;gap:8px;align-items:flex-start}
+  .route-screen .ride-direction{flex:1;min-width:0;max-width:none;padding:8px 10px;gap:8px;border-radius:14px;border:1.5px solid rgba(233,196,106,.45);background:rgba(23,58,42,.88)}
+  .route-screen .ride-direction strong{font-size:13px;line-height:1.25}
+  .route-screen .ride-direction small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .route-screen .ride-minimap{width:112px;border-radius:14px;border:1.5px solid rgba(233,196,106,.45)}
+  .route-screen .ride-guidance:not(.has-minimap) .ride-minimap{width:96px}
+  .route-screen .ride-minimap button{min-height:26px;font-size:10px;padding:5px 8px}
+  .route-screen .ride-minimap svg{max-height:96px}
+
+  .route-screen .route-touch{bottom:var(--safe-b);left:10px;right:10px}
+  .route-screen .street-map-credit{bottom:calc(var(--safe-b) + var(--controls) + 2px);left:10px;right:10px}
+  .route-screen .ride-tip{top:auto;bottom:calc(var(--safe-b) + var(--controls) + 18px);left:10px;right:10px;transform:none;max-width:none;padding:8px 44px 9px 12px;border-left-width:5px;border-radius:12px;animation:ride-tip-rise .3s ease-out}
+  .route-screen .ride-tip span{font-size:9.5px;letter-spacing:.06em}
+  .route-screen .ride-tip p{font-size:13px;line-height:1.35}
+  .route-screen .ride-tip button{top:50%;right:6px;transform:translateY(-50%);min-height:32px;min-width:32px;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:rgba(36,74,59,.12);color:#5b4a2a;font-size:18px;line-height:32px}
+  .route-screen .route-warning{top:auto;bottom:calc(var(--safe-b) + var(--controls) + 18px);left:10px;right:10px;max-width:none;font-size:12px;padding:8px 12px;border-radius:12px;text-align:center}
+  .route-screen .facility-hint{bottom:calc(var(--safe-b) + var(--controls) + 18px)}
+  .route-screen .route-warning~.facility-hint{bottom:calc(var(--safe-b) + var(--controls) + 64px)}
+  .route-screen .route-overlay{left:10px;right:10px;max-width:none}
+}
+
+/* ---------- Phone, landscape ---------- */
+@media (max-height:500px) and (orientation:landscape){
+  .route-screen{--safe-t:max(6px,env(safe-area-inset-top));--side-l:max(8px,env(safe-area-inset-left));--side-r:max(8px,env(safe-area-inset-right))}
+  .route-screen .route-hud{top:var(--safe-t);left:var(--side-l);right:var(--side-r)}
+  .route-screen .route-hud>div:first-child{max-width:30%;padding:6px 10px;border-radius:12px;border:1.5px solid rgba(233,196,106,.5);background:rgba(23,58,42,.88)}
+  .route-screen .route-hud h1{font-size:14px!important;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .route-screen .route-hud p{font-size:11px;margin:2px 0 0;white-space:nowrap}
+  .route-screen .route-toolbar button{min-height:38px;padding:0 12px;font-size:12px;border-radius:11px}
+  .route-screen .ride-guidance{top:calc(var(--safe-t) + 54px);left:var(--side-l);right:var(--side-r)}
+  .route-screen .ride-direction{max-width:30%;padding:6px 9px}
+  .route-screen .ride-minimap{width:104px}
+  .route-screen .ride-minimap svg{max-height:70px}
+  .route-screen .ride-tip{top:var(--safe-t);left:calc(30% + 20px);right:calc(var(--side-r) + 130px);transform:none;max-width:none;padding:6px 40px 7px 10px;animation:ride-tip-rise .3s ease-out}
+  .route-screen .ride-tip span{font-size:9px}
+  .route-screen .ride-tip p{font-size:12px;line-height:1.3}
+  .route-screen .ride-tip button{top:50%;right:5px;transform:translateY(-50%);min-height:28px;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:rgba(36,74,59,.12);color:#5b4a2a;font-size:16px}
+}

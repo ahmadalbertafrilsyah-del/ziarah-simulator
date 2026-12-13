@@ -11,6 +11,7 @@ import RidePerformance from './RidePerformance';
 import './route-simulator.css';
 import './ride-guidance.css';
 import './city.css';
+import './ride-mobile.css';
 export default function CityScene({party,onExit}){
  const canvas=useRef(null),runtime=useRef(null),state=useRef(initialCity()),config=useRef(null),versions=useRef({}),alive=useRef(false);
  const [stats,setStats]=useState(null);
