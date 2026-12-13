@@ -25,6 +25,10 @@ import Modal from "./Modal";
 import LocationForm from "./LocationForm";
 import {ItineraryPlanner,ItinerarySummary,BackupPanel} from "./JourneyTools";
 import {PlaceProfile,JournalPanel,CustomLocationsPanel} from "./ZiarahPanels";
+import TitleScreen from "./TitleScreen";
+import EduPanel, {WaliLesson} from "./EduPanel";
+import {EDU_KEY,readEduProgress,eduScore,lessonFor,answerQuiz} from "@/lib/edu-values.mjs";
+import "./game-skin.css";
 
 const CityScene = dynamic(()=>import("./CityScene"),{ssr:false,loading:()=> <div className="map-loading">Menyiapkan kota 3D…</div>});
 
@@ -195,6 +199,10 @@ export default function Game() {
   const [selectedId, setSelectedId] = useState("sunan-giri");
   const [toast, setToast] = useState("");
   const [focusRequest, setFocusRequest] = useState(null);
+  const [showTitle, setShowTitle] = useState(true);
+  const [edu, setEdu] = useState({answered:{}});
+  useEffect(()=>{const t=setTimeout(()=>{try{setEdu(readEduProgress(localStorage.getItem(EDU_KEY)));}catch{}},0);return()=>clearTimeout(t);},[]);
+  function saveEdu(next){setEdu(next);try{localStorage.setItem(EDU_KEY,JSON.stringify(next));}catch{}}
 
   const mapApi = useRef(null);
 
@@ -332,6 +340,21 @@ export default function Game() {
       itinerary={journey.itinerary} onNext={journey.itinerary&&journey.itinerary.index+1<journey.itinerary.stopIds.length?nextDestination:undefined}
       onExit={()=>{journey.pause();journey.save();setSimulatorOpen(false);}} />;
   }
+  if(showTitle&&!simulatorOpen&&!(modal==="city"&&ready)&&!(modal==="drive"&&ready)){
+    const canContinue=!!(journey.route&&journey.driver&&ready&&["moving","paused"].includes(journey.status));
+    const go=(next)=>{setShowTitle(false);next?.();};
+    const score=eduScore(edu);
+    return <TitleScreen party={party} onClose={()=>setShowTitle(false)}
+      stats={[{label:"Waktu",value:journey.hydrated?clockLabel(journey.resources.clock):"…"},{label:"Bekal",value:journey.hydrated?`Rp${journey.resources.money.toLocaleString("id-ID")}`:"…"},{label:"Maqbarah",value:`${milestones.count}/9`},{label:"Pelajaran",value:`${"★".repeat(score.stars)}${"☆".repeat(3-score.stars)} ${score.done}/9`}]}
+      items={[
+        {label:"Lanjutkan perjalanan",hint:journey.destination?`Menuju ${journey.destination.name}`:"",icon:"▶",primary:true,disabled:!canContinue,onSelect:()=>go(()=>{journey.start(party);setSimulatorOpen(true);})},
+        {label:canContinue?"Peta & rute":"Mulai ziarah",hint:ready?"Pilih tujuan maqbarah, hitung rute, berangkat":"Pilih dua karakter dulu",icon:canContinue?"🗺":"▶",primary:!canContinue,disabled:!loaded,onSelect:()=>go(()=>{if(!ready)setModal("party");})},
+        {label:"Pilih karakter",hint:ready?"Ganti pengendara dan penumpang":"Bapak, Ibu, Anak, Remaja",icon:"👥",disabled:!loaded,onSelect:()=>go(()=>setModal("party"))},
+        {label:"Pelajaran wali",hint:"Teladan, adab ziarah, aman berkendara",icon:"📖",onSelect:()=>go(()=>setModal("edu"))},
+        {label:"Arena kota",hint:"Latihan lalu lintas dan lampu merah",icon:"🛵",disabled:!loaded||!journey.hydrated,onSelect:()=>go(startCity)},
+        {label:"Jurnal kunjungan",hint:`${journey.visits?.length||0} catatan`,icon:"📝",disabled:!journey.hydrated,onSelect:()=>go(()=>setModal("journal"))},
+      ]} />;
+  }
   if(modal==="city"&&ready)return <CityScene party={party} onExit={()=>setModal(null)}/>;
   if (modal === "drive" && ready) {
     return (
@@ -351,7 +374,9 @@ export default function Game() {
         <a
           href="#main"
           className="brand-mark"
-          aria-label="Ziarah Walisongo"
+          aria-label="Menu utama"
+          title="Menu utama"
+          onClick={(e)=>{e.preventDefault();setModal(null);setShowTitle(true);}}
         >
           <Icon name="compass" size={28} />
         </a>
@@ -387,6 +412,17 @@ export default function Game() {
           >
             <Icon name="book" size={22} />
             <span>Jurnal</span>
+          </button>
+
+          <button
+            type="button"
+            className={modal === "edu" ? "active" : ""}
+            onClick={()=>setModal("edu")}
+            title="Pelajaran wali"
+            aria-label="Buka pelajaran wali"
+          >
+            <Icon name="heart" size={22} />
+            <span>Pelajaran</span>
           </button>
 
           <button
@@ -981,8 +1017,9 @@ export default function Game() {
 
       {modal==='itinerary'&&<Modal title="Rangkaian tujuan" onClose={()=>setModal(null)}><ItineraryPlanner journey={journey} selectedId={selected.id} onPlanned={message=>{setModal(null);setToast(message);}}/></Modal>}
       {modal==='backup'&&<Modal title="Cadangan progres" onClose={()=>setModal(null)}><BackupPanel journey={journey} party={party} start={START} onRestored={restoredProgress}/></Modal>}
-      {modal==='profile'&&journey.locations.some(p=>p.id===profileId)&&<Modal title="Profil maqbarah" onClose={()=>setModal(null)}><PlaceProfile key={profileId} place={journey.locations.find(p=>p.id===profileId)} journey={{...journey,recordVisit:recordAtStop}} party={party}/></Modal>}
+      {modal==='profile'&&journey.locations.some(p=>p.id===profileId)&&<Modal title="Profil maqbarah" onClose={()=>setModal(null)}><PlaceProfile key={profileId} place={journey.locations.find(p=>p.id===profileId)} journey={{...journey,recordVisit:recordAtStop}} party={party}/>{lessonFor(profileId)&&<section className="profile-lesson"><h4>Teladan dan nilai pendidikan</h4><WaliLesson lesson={lessonFor(profileId)} progress={edu} onAnswer={(id,choice)=>{const r=answerQuiz(edu,id,choice);if(r.correct)saveEdu(r.progress);}}/></section>}</Modal>}
       {modal==='completion'&&<Modal title="Ringkasan ziarah" onClose={()=>setModal(null)}><JourneySummary journey={journey} onProfile={openProfile} onJournal={()=>setModal('journal')}/></Modal>}
+      {modal==='edu'&&<Modal title="Pelajaran wali" onClose={()=>setModal(null)}><EduPanel progress={edu} onProgress={saveEdu}/></Modal>}
       {modal==='journal'&&<Modal title="Jurnal kunjungan" onClose={()=>setModal(null)}><JournalPanel journey={journey} onProfile={openProfile} onSummary={openSummary}/></Modal>}
       {modal==='locations'&&<Modal title="Lokasi ziarah tambahan" onClose={()=>setModal(null)}><CustomLocationsPanel journey={journey} onAdd={addLocation} onEdit={p=>{setLocationDraft(p);setModal('location-form');}} onProfile={openProfile}/></Modal>}
       {modal==='location-form'&&<Modal title={journey.customLocations.some(p=>p.id===locationDraft?.id)?'Edit maqbarah':'Tambah maqbarah'} onClose={()=>setModal(null)}><LocationForm initial={locationDraft} onSave={saveLocation} onCancel={()=>setModal(null)} onPickMap={draft=>{setLocationDraft(draft);setModal(null);setPlacing(true);}}/></Modal>}

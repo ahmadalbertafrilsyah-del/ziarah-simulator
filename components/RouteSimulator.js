@@ -20,6 +20,8 @@ import {DEFAULT_RIDE_SETTINGS,QUALITY_PRESETS,RIDE_SETTINGS_KEY,readRideSettings
 import {CHARACTERS,ASSET,distanceLabel} from '@/lib/catalog.mjs';
 import './driving.css';
 import './route-simulator.css';
+import './game-skin.css';
+import {tipOfTheMoment} from '@/lib/edu-values.mjs';
 export default function RouteSimulator({route,destination,party,initialDriver,status,onProgress,onPause,onResume,onExit,onService,onProfile,itinerary,onNext,visitJourney,onPark,onRecord,onSummary}){
  const audio=useRef(null),audioPending=useRef(false),lastCue=useRef({arrived:false,breakdown:false});
  const [audioReady,setAudioReady]=useState(false);
@@ -28,6 +30,9 @@ export default function RouteSimulator({route,destination,party,initialDriver,st
  const [stats,setStats]=useState(null);
  const root=useRef(null),canvas=useRef(null),state=useRef(null),config=useRef(null),resizeRef=useRef(null),repaint=useRef(true);
  const controller=useMemo(()=>createRideInput(),[]);
+ // A short road-safety, adab or Walisongo tip appears at the start and then every minute and a half.
+ const [tip,setTip]=useState(null);
+ useEffect(()=>{let n=Math.floor(Date.now()/9000);const show=()=>{setTip(tipOfTheMoment((n++)*9000));setTimeout(()=>setTip(null),11000);};const first=setTimeout(show,1500),timer=setInterval(show,90000);return()=>{clearTimeout(first);clearInterval(timer);};},[]);
  const [menuOpen,setMenuOpen]=useState(false),[serviceMessage,setServiceMessage]=useState('');
  const [settings,setSettings]=useState(DEFAULT_RIDE_SETTINGS),[settingsLoaded,setSettingsLoaded]=useState(false),[settingsMessage,setSettingsMessage]=useState(''),[fullscreen,setFullscreen]=useState(false);
  const road=useMemo(()=>createRoad(route),[route]),facilities=useMemo(()=>getFacilities(road),[road]),turns=useMemo(()=>buildNavigation(road),[road]);
@@ -94,6 +99,7 @@ export default function RouteSimulator({route,destination,party,initialDriver,st
  function recover(){if(status==='arrived')return;controller.clear();state.current=simulation.current.recover(state.current);onResume();onProgress({...state.current});pauseRuntime();setHud({...state.current});}
  return <main ref={root} onPointerDownCapture={unlockSound} onKeyDownCapture={unlockSound} className={"route-screen"+(menuOpen?" menu-open":"")} aria-label="Simulator perjalanan maqbarah">
   <canvas ref={canvas} aria-label="Jalan rute maqbarah dan Vespa dua karakter"/>
+  {tip&&!menuOpen&&<aside className="ride-tip" aria-live="polite"><span>Tahukah kamu? · {tip.kind}</span><p>{tip.text}</p><button type="button" aria-label="Tutup tips" onClick={()=>setTip(null)}>×</button></aside>}
   <header className="route-hud"><div><small>PERJALANAN 3D MANUAL{itinerary?` · TUJUAN ${itinerary.index+1}/${itinerary.stopIds.length}`:''}</small><h1>{destination.name}</h1><p>Sisa {distanceLabel(Math.max(0,route.distanceM-(hud?.progress||0)))} · <span data-testid="ride-speed">{Math.round(Math.abs(hud?.speed||0)*3.6)}</span> km/jam</p><p className="route-vitals"><span data-testid="fuel-level">{hud.resources.fuel.toFixed(2)}</span> L · {clockLabel(hud.resources.clock)}</p></div>
   <div className="route-toolbar"><button onClick={status==='moving'?pauseNow:continueRide} disabled={status==='arrived'||!!hud.resources.breakdown}>{status==='moving'?'Jeda':'Lanjutkan'}</button><button aria-expanded={menuOpen} aria-controls="ride-menu" onClick={toggleMenu}>{menuOpen?'Tutup':'Menu'}</button></div></header>
   {!menuOpen&&<RideNavigation road={road} driver={hud} turns={turns} facilities={facilities} showMap={settings.minimap} onToggleMap={()=>changeSettings({...settings,minimap:!settings.minimap})}/>}

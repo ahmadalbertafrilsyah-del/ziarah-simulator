@@ -51,3 +51,12 @@ test('pedestrians walk on sidewalks, never on the asphalt, and look Indonesian',
  assert.ok(Array.from({length:60},(_,i)=>pedestrianLook(i)).filter(l=>l.kind==='woman').every(l=>l.head),'women wear hijab');
  walkers.dispose();
 });
+import {WALI_LESSONS,answerQuiz,eduScore,readEduProgress,tipOfTheMoment,lessonFor} from '../lib/edu-values.mjs';
+import {SEED_LOCATIONS} from '../lib/locations.mjs';
+test('every Walisongo maqbarah has a lesson with a valid quiz, and progress is validated',()=>{
+ const wali=SEED_LOCATIONS.filter(l=>l.type==='maqbarah');assert.equal(wali.length,9);for(const place of wali)assert.ok(lessonFor(place.id),place.id);
+ for(const l of WALI_LESSONS){assert.ok(l.quiz.answer>=0&&l.quiz.answer<l.quiz.options.length);assert.ok(l.story.length>60&&l.practice.length>20);}
+ let p={answered:{}};assert.equal(answerQuiz(p,'sunan-ampel',2).correct,false);p=answerQuiz(p,'sunan-ampel',0).progress;assert.equal(eduScore(p).done,1);
+ assert.deepEqual(readEduProgress('{"answered":{"sunan-ampel":0,"evil":1,"sunan-giri":"x"}}'),{answered:{'sunan-ampel':0}});assert.deepEqual(readEduProgress('not json'),{answered:{}});
+ assert.ok(tipOfTheMoment(0).text&&tipOfTheMoment(123456789).kind);
+});
