@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { tipOfTheMoment } from "@/lib/edu-values.mjs";
+import { useAppInstall } from "./AppInstall";
 import "./title-screen.css";
 
 const ART = "/assets/ride-hd";
@@ -11,6 +12,12 @@ export default function TitleScreen({ party, stats, items, onClose }) {
   const [focus, setFocus] = useState(0);
   const [tipSeed, setTipSeed] = useState(0);
   const buttons = useRef([]);
+  const app = useAppInstall();
+  const [installHelp, setInstallHelp] = useState(false);
+  const showInstall = !app.installed && (app.canPrompt || app.mobile);
+  async function installApp() {
+    if ((await app.install()) === "manual") setInstallHelp(true);
+  }
   const riders = party?.length === 2 ? party : ["bapak", "ibu"];
   const tip = useMemo(() => tipOfTheMoment(tipSeed * 9000), [tipSeed]);
 
@@ -104,6 +111,33 @@ export default function TitleScreen({ party, stats, items, onClose }) {
         <span>Tahukah kamu? · {tip.kind}</span>
         <p>{tip.text}</p>
       </aside>
+      {showInstall && (
+        <button type="button" className="ts-install" onClick={installApp}>
+          <span aria-hidden="true">📲</span> Pasang aplikasi
+        </button>
+      )}
+      {installHelp && (
+        <div className="ts-install-help" role="dialog" aria-modal="true" aria-label="Cara memasang aplikasi">
+          <div>
+            <h2>Pasang di HP</h2>
+            {app.ios ? (
+              <ol>
+                <li>Buka game ini di <b>Safari</b>.</li>
+                <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li>
+                <li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li>
+              </ol>
+            ) : (
+              <ol>
+                <li>Buka game ini di <b>Chrome</b>.</li>
+                <li>Ketuk menu <b>⋮</b> di pojok kanan atas.</li>
+                <li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li>
+              </ol>
+            )}
+            <p>Ikon Ziarah Walisongo akan muncul di layar utama dan game terbuka layar penuh seperti aplikasi biasa.</p>
+            <button type="button" className="ts-button primary" onClick={() => setInstallHelp(false)}><span><b>Mengerti</b></span></button>
+          </div>
+        </div>
+      )}
       <footer className="ts-footer">Peta © OpenStreetMap contributors · ↑↓ pilih · Enter mulai</footer>
     </div>
   );

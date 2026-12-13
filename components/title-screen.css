@@ -37,6 +37,14 @@
 .ts-tip{position:absolute;left:5vw;bottom:14vh;max-width:min(520px,44vw);background:rgba(255,250,235,.93);color:#25402f;border-left:.8vh solid #e9a93a;border-radius:1.2vh;padding:1.2vh 1.8vh;box-shadow:0 1vh 2.4vh rgba(0,0,0,.25)}
 .ts-tip span{font-size:clamp(10px,1.4vh,13px);font-weight:800;color:#a8671a;text-transform:uppercase;letter-spacing:.08em}.ts-tip p{margin:.4vh 0 0;font-size:clamp(13px,1.9vh,17px);line-height:1.35}
 .ts-footer{position:absolute;right:2vw;bottom:1.5vh;font-size:11px;color:rgba(255,255,255,.75);z-index:3}
-@media (max-width:820px){.ts-logo{left:5vw;right:5vw;top:2.5vh}.ts-logo h1{font-size:clamp(56px,18vw,84px)!important;max-width:none;letter-spacing:-.01em!important}.ts-logo strong{font-size:7vw}.ts-stats{top:calc(2.5vh + 205px);left:5vw;right:5vw;bottom:auto;max-width:none;flex-wrap:wrap;gap:6px}.ts-stats>*{flex:1 1 40%}.ts-menu{right:5vw;left:5vw;width:auto;top:auto;bottom:15vh;transform:none;gap:.9vh}.ts-tip,.ts-skyline,.ts-cloud{display:none}.ts-ride{bottom:.5vh;--u:48px;left:3vw;right:auto;transform:none;animation:none}.ts-button{padding:1vh 1.4vh}.ts-button.focused,.ts-button:focus-visible{transform:none}}
+.ts-install{position:absolute;right:5vw;top:5vh;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:2px solid #e9c46a;background:rgba(15,42,29,.82);color:#ffe08a;font:800 15px/1 "Trebuchet MS","Segoe UI",Arial,sans-serif;letter-spacing:.02em;box-shadow:0 4px 0 #0b1d15;cursor:pointer}
+.ts-install:hover,.ts-install:focus-visible{background:#1f4a3a;outline:2px solid #fff6cf;outline-offset:2px}
+.ts-install-help{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgba(6,18,12,.62);padding:20px}
+.ts-install-help>div{max-width:420px;width:100%;background:#fffdf4;color:#21382a;border:3px solid #e9c46a;border-radius:22px;padding:22px 22px 18px;box-shadow:0 8px 0 #0f2a1d}
+.ts-install-help h2{margin:0 0 10px;font-family:Georgia,serif;font-size:26px;color:#1f4a3a}
+.ts-install-help ol{margin:0 0 10px;padding-left:22px;line-height:1.7;font-size:15px}
+.ts-install-help p{margin:0 0 16px;font-size:13px;line-height:1.6;color:#4d6150}
+.ts-install-help .ts-button{width:100%;justify-content:center}
+@media (max-width:820px){.ts-install{top:auto;bottom:5vh;right:4vw;font-size:13px;padding:9px 14px}.ts-logo{left:5vw;right:5vw;top:2.5vh}.ts-logo h1{font-size:clamp(56px,18vw,84px)!important;max-width:none;letter-spacing:-.01em!important}.ts-logo strong{font-size:7vw}.ts-stats{top:calc(2.5vh + 205px);left:5vw;right:5vw;bottom:auto;max-width:none;flex-wrap:wrap;gap:6px}.ts-stats>*{flex:1 1 40%}.ts-menu{right:5vw;left:5vw;width:auto;top:auto;bottom:15vh;transform:none;gap:.9vh}.ts-tip,.ts-skyline,.ts-cloud{display:none}.ts-ride{bottom:.5vh;--u:48px;left:3vw;right:auto;transform:none;animation:none}.ts-button{padding:1vh 1.4vh}.ts-button.focused,.ts-button:focus-visible{transform:none}}
 @media (max-height:520px) and (min-width:821px){.ts-tip{display:none}.ts-ride{left:36%}}
 @media (prefers-reduced-motion:reduce){.ts-cloud,.ts-dashes,.ts-ride,.ts-dust,.ts-sun{animation:none}}
